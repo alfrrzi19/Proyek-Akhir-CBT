@@ -94,6 +94,40 @@
     return { ok: true, message: "Koneksi ke Supabase berhasil!" };
   }
 
+  async function uploadPaymentProof(nim, file) {
+    const cleanNim = String(nim || "").trim();
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!isConfigured()) throw new Error("Supabase belum dikonfigurasi untuk menyimpan bukti pembayaran.");
+    if (!/^\d{10}$/.test(cleanNim)) throw new Error("NIM peserta tidak valid.");
+    if (!file || !allowedTypes.includes(file.type)) throw new Error("Pilih gambar JPG, PNG, atau WebP.");
+    if (file.size === 0) throw new Error("File gambar kosong.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("Ukuran gambar maksimal 5 MB.");
+
+    const cfg = getConfig();
+    const objectPath = `${encodeURIComponent(cleanNim)}/bukti`;
+    const response = await fetch(`${cfg.url}/storage/v1/object/bukti-pembayaran/${objectPath}`, {
+      method: "POST",
+      headers: {
+        apikey: cfg.anonKey,
+        Authorization: `Bearer ${cfg.anonKey}`,
+        "Content-Type": file.type,
+        "x-upsert": "true",
+      },
+      body: file,
+    });
+    const text = await response.text();
+    let result = null;
+    try {
+      result = text ? JSON.parse(text) : null;
+    } catch {
+      result = null;
+    }
+    if (!response.ok) {
+      throw new Error(result?.message || result?.error || `HTTP ${response.status}`);
+    }
+    return `${cfg.url}/storage/v1/object/public/bukti-pembayaran/${objectPath}`;
+  }
+
   function stateToRows(state) {
     const pembayaranList = Array.isArray(state.pembayaran)
       ? state.pembayaran
@@ -145,6 +179,7 @@
         prodi: String(b.prodi || "").trim(),
         nominal: Number(b.nominal) || 0,
         kode_bukti: String(b.kode_bukti || "").trim(),
+        bukti_pembayaran: String(b.bukti_pembayaran || "").trim(),
         status: String(b.status || "BELUM").trim().toUpperCase(),
         waktu_konfirmasi: String(b.waktu_konfirmasi || "").trim(),
       })),
@@ -287,6 +322,7 @@
         prodi: p.prodi || "",
         nominal: String(p.nominal ?? "0"),
         kode_bukti: p.kode_bukti || "",
+        bukti_pembayaran: p.bukti_pembayaran || "",
         status: String(p.status || "BELUM").toUpperCase(),
         waktu_konfirmasi: p.waktu_konfirmasi || "",
       };
@@ -335,6 +371,7 @@
     clearConfig,
     isConfigured,
     testConnection,
+    uploadPaymentProof,
     pushAllState,
     deleteParticipant,
     pullAllState,

@@ -187,6 +187,25 @@
       .replace(/'/g, "&#39;");
   }
 
+  function paymentProofUrl(payment) {
+    const url = String(payment?.bukti_pembayaran || "").trim();
+    const supabaseUrl = window.CBTSupabase?.getConfig().url;
+    const publicPrefix = `${supabaseUrl}/storage/v1/object/public/bukti-pembayaran/`;
+    return supabaseUrl && url.startsWith(publicPrefix) ? url : "";
+  }
+
+  function renderPaymentProof(payment) {
+    const url = paymentProofUrl(payment);
+    if (!url) return `<div class="muted">Bukti gambar belum diunggah.</div>`;
+    const safeUrl = escapeHtml(url);
+    return `
+      <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" aria-label="Buka bukti pembayaran">
+        <img src="${safeUrl}" alt="Bukti pembayaran ${escapeHtml(payment.nama)}"
+          style="display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid var(--border);" />
+      </a>
+    `;
+  }
+
   function persist({ sync = true } = {}) {
     saveAppState(ui.data);
     if (sync) {
@@ -1538,6 +1557,7 @@
             </div>
             ${statusBayarBadge(p.status)}
           </div>
+          <div style="margin-bottom:12px;">${renderPaymentProof(p)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary" style="flex:1;" data-verify-nim="${escapeHtml(p.nim)}" data-verify-status="LUNAS">✓ Verifikasi LUNAS</button>
             <button class="btn btn-danger-soft" style="flex:1;" data-verify-nim="${escapeHtml(p.nim)}" data-verify-status="DITOLAK">✕ Tolak (DITOLAK)</button>
@@ -1726,7 +1746,7 @@
 
       <div class="callout warn">
         <span>⚠️</span>
-        <div><strong>Simulasi — jangan masukkan data keuangan sungguhan.</strong> Cukup masukkan kode bukti fiktif seperti <code>TRX-0002</code>.</div>
+        <div><strong>Simulasi — bukti gambar tersimpan di bucket Supabase publik dan siapa pun yang memiliki URL dapat melihatnya.</strong> Jangan unggah bukti atau data keuangan asli. Gunakan gambar fiktif (JPG, PNG, atau WebP, maksimal 5 MB).</div>
       </div>
 
       <div class="glass-card">
@@ -1776,6 +1796,7 @@
           ${st === "LUNAS"
           ? `
                 <div class="callout green">Pembayaran Anda sudah terverifikasi LUNAS (<code>${escapeHtml(peserta.kode_bukti)}</code>).</div>
+                  ${peserta.bukti_pembayaran ? `<div style="margin:12px 0;">${renderPaymentProof(peserta)}</div>` : ""}
                 <button type="button" class="btn btn-primary btn-block" data-go-hash="#mhs/ujian">Lanjut ke Mulai Ujian ›</button>
               `
           : st === "MENUNGGU"
@@ -1783,6 +1804,7 @@
                 <div class="callout warn" style="margin-bottom:0;">
                   Kode bukti <code>${escapeHtml(peserta.kode_bukti)}</code> dikirim pada ${escapeHtml(peserta.waktu_konfirmasi)}. Sedang menunggu verifikasi Admin Keuangan.
                 </div>
+                ${peserta.bukti_pembayaran ? `<div style="margin-top:12px;">${renderPaymentProof(peserta)}</div>` : ""}
               `
             : `
                 ${st === "DITOLAK"
@@ -1793,6 +1815,11 @@
                   <div class="field">
                     <label for="inputKodeBukti">Kode Bukti Bayar Fiktif</label>
                     <input id="inputKodeBukti" class="ios-input" placeholder="Misal: TRX-0002" required />
+                  </div>
+                  <div class="field">
+                    <label for="inputBuktiPembayaran">Upload Foto Bukti Pembayaran</label>
+                    <input id="inputBuktiPembayaran" class="ios-input" type="file" accept="image/jpeg,image/png,image/webp" required />
+                    <div id="labelNamaBukti" class="muted" style="font-size:12px;margin-top:6px;">Pilih gambar JPG, PNG, atau WebP (maksimal 5 MB).</div>
                   </div>
                   <button type="submit" class="btn btn-primary btn-block">Kirim Konfirmasi Pembayaran</button>
                 </form>
@@ -3328,6 +3355,7 @@
             <div class="muted tabular-nums" style="margin-top:4px;">Waktu: ${escapeHtml(rec.waktu_konfirmasi || "-")}</div>
             <div style="margin-top:8px;">Status: ${statusBayarBadge(rec.status)}</div>
           </div>
+          <div style="margin-bottom:14px;">${renderPaymentProof(rec)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             ${rec.status !== "LUNAS"
               ? `<button type="button" class="btn btn-primary" style="flex:1;" id="btnModalSetLunas">✓ Ubah ke LUNAS</button>`
@@ -4576,19 +4604,39 @@
 
     const formKonf = document.getElementById("formKonfirmasiBayar");
     if (formKonf) {
-      formKonf.onsubmit = (e) => {
+      const inputBukti = document.getElementById("inputBuktiPembayaran");
+      const labelNamaBukti = document.getElementById("labelNamaBukti");
+      inputBukti.onchange = () => {
+        const file = inputBukti.files?.[0];
+        labelNamaBukti.textContent = file
+          ? `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} MB`
+          : "Pilih gambar JPG, PNG, atau WebP (maksimal 5 MB).";
+      };
+      formKonf.onsubmit = async (e) => {
         e.preventDefault();
         const kode = document.getElementById("inputKodeBukti").value.trim();
         if (!kode) { showToast("Kode bukti pembayaran tidak boleh kosong.", "error"); return; }
+        const file = inputBukti.files?.[0];
+        if (!file) { showToast("Pilih foto bukti pembayaran terlebih dahulu.", "error"); return; }
         const peserta = cariDataBayar(ui.mhsNim, ui.data.pembayaran);
         if (!peserta) return;
-        peserta.kode_bukti = kode;
-        peserta.status = "MENUNGGU";
-        peserta.waktu_konfirmasi = formatWaktuSekarang();
-        persist();
-        logAction(ui.mhsNim, "Konfirmasi Pembayaran", `Kode ${kode} -> MENUNGGU`);
-        showToast("Konfirmasi terkirim · Status kini MENUNGGU", "success");
-        render();
+        const submitButton = formKonf.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.disabled = true;
+        try {
+          const proofUrl = await window.CBTSupabase.uploadPaymentProof(ui.mhsNim, file);
+          peserta.kode_bukti = kode;
+          peserta.bukti_pembayaran = proofUrl;
+          peserta.status = "MENUNGGU";
+          peserta.waktu_konfirmasi = formatWaktuSekarang();
+          persist();
+          logAction(ui.mhsNim, "Konfirmasi Pembayaran", `Kode ${kode} -> MENUNGGU`);
+          showToast("Bukti berhasil diunggah · Konfirmasi menunggu verifikasi admin", "success");
+          render();
+        } catch (err) {
+          showToast(`Gagal mengunggah bukti pembayaran: ${err.message}`, "error", 5000);
+        } finally {
+          if (submitButton) submitButton.disabled = false;
+        }
       };
     }
 

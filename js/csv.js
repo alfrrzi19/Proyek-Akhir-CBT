@@ -38,7 +38,7 @@
       "acak_opsi",
       "jadwal_sesi",
     ],
-    pembayaran: ["nim", "nama", "kelas", "prodi", "nominal", "kode_bukti", "status", "waktu_konfirmasi"],
+    pembayaran: ["nim", "nama", "kelas", "prodi", "nominal", "kode_bukti", "bukti_pembayaran", "status", "waktu_konfirmasi"],
     jawaban_esai: ["token", "nim", "id_soal", "jawaban", "skor", "catatan"],
     rekap_nilai: [
       "token",
@@ -81,7 +81,10 @@
 
   // Header versi lama yang tetap diterima saat impor agar kompatibel penuh
   const LEGACY_HEADERS = {
-    pembayaran: ["nim", "nama", "nominal", "kode_bukti", "status", "waktu_konfirmasi"],
+    pembayaran: [
+      ["nim", "nama", "kelas", "prodi", "nominal", "kode_bukti", "status", "waktu_konfirmasi"],
+      ["nim", "nama", "nominal", "kode_bukti", "status", "waktu_konfirmasi"],
+    ],
     bank_soal: [
       "id_soal",
       "id_dosen",
@@ -588,6 +591,7 @@
             prodi: (r.prodi || "").trim(),
             nominal: (r.nominal || "0").trim(),
             kode_bukti: (r.kode_bukti || "").trim(),
+            bukti_pembayaran: (r.bukti_pembayaran || "").trim(),
             status: (r.status || "BELUM").trim().toUpperCase(),
             waktu_konfirmasi: (r.waktu_konfirmasi || "").trim(),
           };

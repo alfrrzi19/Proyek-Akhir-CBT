@@ -70,13 +70,35 @@ create table if not exists public.pembayaran (
   prodi text not null default '',
   nominal integer not null default 0,
   kode_bukti text not null default '',
+  bukti_pembayaran text not null default '',
   status text not null default 'BELUM' check (status in ('BELUM', 'MENUNGGU', 'LUNAS', 'DITOLAK')),
   waktu_konfirmasi text not null default '',
   updated_at timestamptz not null default now()
 );
 alter table public.pembayaran add column if not exists kelas text not null default '';
 alter table public.pembayaran add column if not exists prodi text not null default '';
+alter table public.pembayaran add column if not exists bukti_pembayaran text not null default '';
 create index if not exists idx_pembayaran_status on public.pembayaran(status);
+
+-- 6a. Bucket publik untuk bukti pembayaran demo; jangan simpan bukti transaksi asli.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'bukti-pembayaran',
+  'bukti-pembayaran',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "cbt_demo_payment_proof_access" on storage.objects;
+create policy "cbt_demo_payment_proof_access"
+on storage.objects for all to anon, authenticated
+using (bucket_id = 'bukti-pembayaran')
+with check (bucket_id = 'bukti-pembayaran');
 
 -- 7. Jawaban Esai
 create table if not exists public.jawaban_esai (
