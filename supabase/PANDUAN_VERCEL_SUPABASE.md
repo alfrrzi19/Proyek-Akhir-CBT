@@ -1,6 +1,6 @@
 # Panduan Deploy CBT-AI ke Vercel + Database Supabase
 
-Proyek ini adalah aplikasi web **statis (HTML, CSS, Vanilla JS)** sehingga bisa langsung di-host di **Vercel** tanpa proses build, lalu dihubungkan ke **Supabase (PostgreSQL)** menggunakan REST client bawaan di [js/supabase-client.js](../js/supabase-client.js).
+Proyek ini adalah aplikasi web **statis (HTML, CSS, Vanilla JS)** yang di-host di **Vercel** dan dihubungkan ke **Supabase (PostgreSQL)** menggunakan REST client bawaan di [js/supabase-client.js](../js/supabase-client.js). Vercel menjalankan skrip kecil untuk memasukkan konfigurasi publik Supabase dari Environment Variables saat build.
 
 ## Langkah 1 · Siapkan Database di Supabase
 1. Buat akun / login di https://supabase.com lalu klik **New Project**.
@@ -17,15 +17,20 @@ Proyek ini adalah aplikasi web **statis (HTML, CSS, Vanilla JS)** sehingga bisa 
 
 ## Langkah 3 · Hubungkan ke Aplikasi Web
 Pilih salah satu cara berikut:
-- **Cara A (Direkomendasikan untuk Vercel):** Isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` di [js/supabase-config.js](../js/supabase-config.js), lalu commit/upload ke repository yang terhubung ke Vercel.
-- **Cara B (Langsung dari UI):** Setelah web dibuka, login sebagai **Dosen / Admin / Pengawas** → buka **Database & Cloud** → isi **Project URL** dan **Anon Key** pada kartu **Supabase Database** → klik **Simpan Config** → **Tes Koneksi** → **Kirim ke Supabase** / **Muat dari Supabase**.
+- **Cara A (Environment Variables Vercel):**
+  1. Buka project di Vercel → **Settings** → **Environment Variables**.
+  2. Tambahkan `SUPABASE_URL` dengan nilai Project URL dan `SUPABASE_ANON_KEY` dengan nilai anon public key.
+  3. Pilih environment yang digunakan (**Production**, **Preview**, dan/atau **Development**), lalu simpan.
+  4. Jalankan **Redeploy** atau buat deployment baru. [vercel.json](../vercel.json) akan menjalankan [scripts/generate-supabase-config.js](../scripts/generate-supabase-config.js) saat build.
+- **Cara B (Konfigurasi langsung di browser):** Biarkan environment kosong, lalu di web login sebagai **Dosen / Admin / Pengawas** → buka **Database & Cloud** → isi **Project URL** dan **Anon Key** pada kartu **Supabase Database** → klik **Simpan Config** → **Tes Koneksi** → **Kirim ke Supabase** / **Muat dari Supabase**.
 
 ## Langkah 4 · Hosting di Vercel
 1. Upload folder proyek ini ke GitHub (atau drag & drop / deploy lewat Vercel CLI).
-2. Import repository ke https://vercel.com → biarkan **Framework Preset = Other** dan **Build Command** kosong (sudah dilengkapi [vercel.json](../vercel.json)).
-3. Klik **Deploy**.
+2. Import repository ke https://vercel.com → pilih **Framework Preset = Other** dan root directory folder proyek ini. Build command dan output directory sudah diatur di [vercel.json](../vercel.json).
+3. Klik **Deploy**. Jika Environment Variables baru saja diubah, buat **Redeploy** agar konfigurasi baru masuk ke deployment.
 
 ## Catatan Keamanan
+- `SUPABASE_ANON_KEY` adalah kunci publik: skrip build memasukkannya ke JavaScript yang dapat dilihat pengunjung. Jangan pernah memasukkan `service_role` key atau secret key ke Environment Variables yang dipakai oleh build frontend.
 - File `schema.sql` memakai policy RLS terbuka (`using (true)`) agar cocok untuk **demo/tugas akademik** tanpa backend tambahan.
 - Bila aplikasi dipakai untuk ujian sungguhan di luar demo tugas, aktifkan **Supabase Auth**, hash password/PIN dosen/admin/pengawas, dan batasi policy RLS per peran/pengguna.
 - Jika Anda butuh fitur **Saran Nilai Esai AI** saat di Vercel, API key AI (`GEMINI_API_KEY` / `OPENAI_API_KEY`) tetap harus disimpan di **Vercel Serverless Function** (bukan di frontend).
