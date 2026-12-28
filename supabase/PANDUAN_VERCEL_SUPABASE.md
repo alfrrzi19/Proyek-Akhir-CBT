@@ -5,7 +5,7 @@ Proyek ini adalah aplikasi web **statis (HTML, CSS, Vanilla JS)** yang di-host d
 ## Langkah 1 · Siapkan Database di Supabase
 1. Buat akun / login di https://supabase.com lalu klik **New Project**.
 2. Buka menu **SQL Editor** → **New query**.
-3. Salin seluruh isi [schema.sql](./schema.sql), tempel ke SQL Editor, lalu klik **Run**.
+3. Salin seluruh isi [schema.sql](./schema.sql), tempel ke SQL Editor, lalu klik **Run**. Jika database sudah pernah dibuat, jalankan lagi versi terbaru untuk memperbarui kolom dan hak akses API.
 4. Buat query baru, salin seluruh isi [seed.sql](./seed.sql), lalu klik **Run** untuk mengisi akun demo, contoh bank soal, ruang ujian, pembayaran, dan nilai awal.
 
 ## Langkah 2 · Ambil Project URL & Anon Key
@@ -32,5 +32,6 @@ Pilih salah satu cara berikut:
 ## Catatan Keamanan
 - `SUPABASE_ANON_KEY` adalah kunci publik: skrip build memasukkannya ke JavaScript yang dapat dilihat pengunjung. Jangan pernah memasukkan `service_role` key atau secret key ke Environment Variables yang dipakai oleh build frontend.
 - File `schema.sql` memakai policy RLS terbuka (`using (true)`) agar cocok untuk **demo/tugas akademik** tanpa backend tambahan.
+- Jika koneksi menampilkan `permission denied for table ...`, jalankan ulang [schema.sql](./schema.sql) di SQL Editor Supabase agar grant untuk role API diterapkan.
 - Bila aplikasi dipakai untuk ujian sungguhan di luar demo tugas, aktifkan **Supabase Auth**, hash password/PIN dosen/admin/pengawas, dan batasi policy RLS per peran/pengguna.
 - Jika Anda butuh fitur **Saran Nilai Esai AI** saat di Vercel, API key AI (`GEMINI_API_KEY` / `OPENAI_API_KEY`) tetap harus disimpan di **Vercel Serverless Function** (bukan di frontend).

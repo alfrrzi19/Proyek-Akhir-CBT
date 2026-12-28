@@ -200,6 +200,22 @@ begin
   end loop;
 end $$;
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on
+  public.akun_dosen,
+  public.akun_admin,
+  public.akun_pengawas,
+  public.bank_soal,
+  public.ujian,
+  public.pembayaran,
+  public.jawaban_esai,
+  public.rekap_nilai,
+  public.sesi_ujian,
+  public.log_pelanggaran,
+  public.detail_jawaban_pg,
+  public.cbt_snapshots
+to anon, authenticated;
+
 -- ============================================================================
 -- REALTIME (Agar Pengawas & Admin bisa memantau lintas perangkat secara langsung)
 -- ============================================================================
