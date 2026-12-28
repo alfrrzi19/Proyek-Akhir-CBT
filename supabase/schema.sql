@@ -66,12 +66,16 @@ create index if not exists idx_ujian_dosen on public.ujian(id_dosen);
 create table if not exists public.pembayaran (
   nim text primary key,
   nama text not null,
+  kelas text not null default '',
+  prodi text not null default '',
   nominal integer not null default 0,
   kode_bukti text not null default '',
   status text not null default 'BELUM' check (status in ('BELUM', 'MENUNGGU', 'LUNAS', 'DITOLAK')),
   waktu_konfirmasi text not null default '',
   updated_at timestamptz not null default now()
 );
+alter table public.pembayaran add column if not exists kelas text not null default '';
+alter table public.pembayaran add column if not exists prodi text not null default '';
 create index if not exists idx_pembayaran_status on public.pembayaran(status);
 
 -- 7. Jawaban Esai

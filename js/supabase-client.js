@@ -141,6 +141,8 @@
       pembayaran: pembayaranList.map((b) => ({
         nim: String(b.nim || "").trim(),
         nama: String(b.nama || "").trim(),
+        kelas: String(b.kelas || "").trim(),
+        prodi: String(b.prodi || "").trim(),
         nominal: Number(b.nominal) || 0,
         kode_bukti: String(b.kode_bukti || "").trim(),
         status: String(b.status || "BELUM").trim().toUpperCase(),
@@ -272,6 +274,8 @@
       pembayaran[nim] = {
         nim,
         nama: p.nama || "",
+        kelas: p.kelas || "",
+        prodi: p.prodi || "",
         nominal: String(p.nominal ?? "0"),
         kode_bukti: p.kode_bukti || "",
         status: String(p.status || "BELUM").toUpperCase(),

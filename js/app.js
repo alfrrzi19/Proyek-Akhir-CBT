@@ -1473,6 +1473,14 @@
             <input id="inputPesertaNama" class="ios-input" placeholder="Contoh: Raka Pratama" required />
           </div>
           <div class="field">
+            <label for="inputPesertaKelas">Kelas</label>
+            <input id="inputPesertaKelas" class="ios-input" placeholder="Contoh: A" required />
+          </div>
+          <div class="field">
+            <label for="inputPesertaProdi">Program Studi</label>
+            <input id="inputPesertaProdi" class="ios-input" placeholder="Contoh: Informatika" required />
+          </div>
+          <div class="field">
             <label for="inputPesertaNominal">Nominal Biaya Ujian (Simulasi)</label>
             <input id="inputPesertaNominal" type="number" min="1" class="ios-input tabular-nums" value="50000" required />
           </div>
@@ -1547,16 +1555,18 @@
       <div class="glass-card">
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>NIM</th><th>Nama</th><th>Nominal</th><th>Kode Bukti</th><th>Waktu Konfirmasi</th><th>Status</th><th>Aksi Cepat</th></tr></thead>
+            <thead><tr><th>NIM</th><th>Nama</th><th>Kelas</th><th>Program Studi</th><th>Nominal</th><th>Kode Bukti</th><th>Waktu Konfirmasi</th><th>Status</th><th>Aksi Cepat</th></tr></thead>
             <tbody>
               ${pageRows.length === 0
-        ? `<tr><td colspan="7" class="muted">Tidak ada data yang cocok.</td></tr>`
+        ? `<tr><td colspan="9" class="muted">Tidak ada data yang cocok.</td></tr>`
         : pageRows
           .map(
             (p) => `
                 <tr data-pay-row="${escapeHtml(p.nim)}">
                   <td class="tabular-nums">${escapeHtml(p.nim)}</td>
                   <td><strong>${escapeHtml(p.nama)}</strong></td>
+                  <td>${escapeHtml(p.kelas || "-")}</td>
+                  <td>${escapeHtml(p.prodi || "-")}</td>
                   <td class="tabular-nums">${formatRupiah(p.nominal)}</td>
                   <td><code>${escapeHtml(p.kode_bukti || "-")}</code></td>
                   <td class="tabular-nums">${escapeHtml(p.waktu_konfirmasi || "-")}</td>
@@ -4068,8 +4078,12 @@
           return;
         }
         const nama = document.getElementById("inputPesertaNama").value.trim();
+        const kelas = document.getElementById("inputPesertaKelas").value.trim();
+        const prodi = document.getElementById("inputPesertaProdi").value.trim();
         const nominal = document.getElementById("inputPesertaNominal").value.trim();
         if (!nama) { showToast("Nama lengkap wajib diisi.", "error"); return; }
+        if (!kelas) { showToast("Kelas wajib diisi.", "error"); return; }
+        if (!prodi) { showToast("Program studi wajib diisi.", "error"); return; }
         if (!/^\d+$/.test(nominal) || Number(nominal) <= 0) {
           showToast("Nominal harus bilangan bulat positif.", "error");
           return;
@@ -4077,6 +4091,8 @@
         ui.data.pembayaran[cek.nim] = {
           nim: cek.nim,
           nama,
+          kelas,
+          prodi,
           nominal,
           kode_bukti: "",
           status: "BELUM",
