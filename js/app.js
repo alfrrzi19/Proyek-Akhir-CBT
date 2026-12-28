@@ -1582,6 +1582,7 @@
                 ? `<button type="button" class="btn btn-danger-soft btn-sm" data-instant-tolak="${escapeHtml(p.nim)}">Tolak</button>`
                 : ""
               }
+                      <button type="button" class="btn btn-danger-soft btn-sm" data-delete-peserta="${escapeHtml(p.nim)}">Hapus Akun</button>
                     </div>
                   </td>
                 </tr>
@@ -4134,6 +4135,42 @@
     });
     document.querySelectorAll("[data-instant-tolak]").forEach((btn) => {
       btn.onclick = () => updatePaymentStatusInstant(btn.dataset.instantTolak, "DITOLAK");
+    });
+    document.querySelectorAll("[data-delete-peserta]").forEach((btn) => {
+      btn.onclick = () => {
+        const nim = btn.dataset.deletePeserta;
+        const peserta = cariDataBayar(nim, ui.data.pembayaran);
+        if (!peserta) return;
+        const supabaseConfigured = window.CBTSupabase && window.CBTSupabase.isConfigured();
+        const cakupan = supabaseConfigured
+          ? "Akun peserta akan dihapus dari aplikasi dan Supabase."
+          : "Akun peserta akan dihapus dari data lokal saja. Data Supabase tidak berubah.";
+        openConfirmModal(
+          `Hapus akun ${peserta.nama}?`,
+          `${cakupan} Riwayat ujian, jawaban, dan nilai tetap disimpan. Tindakan ini tidak dapat dibatalkan.`,
+          "Hapus Akun",
+          async () => {
+            try {
+              if (supabaseConfigured) {
+                await window.CBTSupabase.deleteParticipant(nim);
+              }
+              delete ui.data.pembayaran[nim];
+              persist();
+              logAction(ui.adminSession.id_admin, "Hapus Akun Peserta", `${peserta.nama} (${nim})`);
+              showToast(
+                supabaseConfigured
+                  ? `Akun ${peserta.nama} berhasil dihapus dari aplikasi dan Supabase.`
+                  : `Akun ${peserta.nama} dihapus dari data lokal.`,
+                supabaseConfigured ? "success" : "warning"
+              );
+              render();
+            } catch (err) {
+              showToast(`Gagal menghapus akun peserta: ${err.message}`, "error", 4500);
+            }
+          },
+          true
+        );
+      };
     });
 
     /* ---- Pengawas ---- */

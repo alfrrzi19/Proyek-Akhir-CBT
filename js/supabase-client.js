@@ -223,6 +223,15 @@
     };
   }
 
+  async function deleteParticipant(nim) {
+    const cleanNim = String(nim || "").trim();
+    if (!cleanNim) throw new Error("NIM peserta tidak valid.");
+    await sbFetch(`pembayaran?nim=eq.${encodeURIComponent(cleanNim)}`, {
+      method: "DELETE",
+      headers: { Prefer: "return=minimal" },
+    });
+  }
+
   async function pullAllState() {
     const [
       akun_dosen,
@@ -327,6 +336,7 @@
     isConfigured,
     testConnection,
     pushAllState,
+    deleteParticipant,
     pullAllState,
     pushProctorSession,
     pushViolation,
