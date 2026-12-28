@@ -1755,41 +1755,52 @@ body.iphone-frame .grid-4 {
 }
 
 :root[data-theme="dark"] {
-  --page-bg: #405347;
-  --card-bg: #506555;
-  --nav-bg: #3A4B3F;
-  --nav-text: #F3F5F0;
-  --nav-active-bg: #DAE5D8;
-  --nav-active-text: #1F2A23;
-  --btn-primary-bg: #DAE5D8;
-  --btn-primary-hover: #BFCFBB;
-  --btn-primary-text: #1F2A23;
-  --btn-secondary-bg: #607461;
-  --btn-secondary-text: #DAE5D8;
-  --btn-secondary-hover: #708472;
+  --sage-hint: #E1E6E0;
+  --sage-mint: #C1CBC1;
+  --sage: #A6B0A6;
+  --sage-moss: #77867A;
+  --evergreen: #46544A;
+  --evergreen-hover: #3B4940;
+  --page-bg: #7F8C81;
+  --card-bg: #8E9A8F;
+  --nav-bg: #5D6D62;
+  --nav-text: #F6F6F2;
+  --nav-active-bg: #E1E6E0;
+  --nav-active-text: #344138;
+  --btn-primary-bg: #E1E6E0;
+  --btn-primary-hover: #D0D9D0;
+  --btn-primary-text: #344138;
+  --btn-secondary-bg: #68766C;
+  --btn-secondary-text: #F6F6F2;
+  --btn-secondary-hover: #78867B;
 
-  --glass-bg: #506555;
-  --glass-strong: #506555;
-  --glass-card: #506555;
-  --glass-border: #7B8F7E;
-  --glass-stroke: #7B8F7E;
-  --surface-input: #465A4A;
-  --surface-muted: #607461;
-  --glass-shadow: 0 18px 44px rgba(0, 0, 0, .18), 0 0 0 1px rgba(142, 165, 140, .12);
-  --glass-hi: rgba(191, 207, 187, .2);
-  --ring: rgba(191, 207, 187, .55);
-  --text-primary: #F3F5F0;
-  --text-secondary: #E0E7DD;
-  --text-muted: #CDD8CB;
-  --text-strong: #F3F5F0;
-  --text-soft: #E0E7DD;
-  --danger-soft: #4A2B2B;
-  --danger-line: #8C5555;
-  --danger-text: #F2DFDE;
-  --danger-text-soft: #F2DFDE;
-  --warn-soft: #463D26;
-  --warn-line: #8C7B4F;
-  --warn-text: #F5ECD2;
+  --glass-bg: #8E9A8F;
+  --glass-strong: #8E9A8F;
+  --glass-card: #8E9A8F;
+  --glass-border: #AAB4AA;
+  --glass-stroke: #AAB4AA;
+  --surface-input: #839085;
+  --surface-muted: #9AA59A;
+  --glass-shadow: 0 18px 44px rgba(35, 46, 38, .12), 0 0 0 1px rgba(225, 230, 224, .12);
+  --glass-hi: rgba(241, 243, 238, .2);
+  --ring: rgba(70, 84, 74, .28);
+  --text-primary: #263229;
+  --text-secondary: #38463C;
+  --text-muted: #4A584D;
+  --text-strong: #263229;
+  --text-soft: #38463C;
+  --mint-glow: #A6B0A6;
+  --cream: #7F8C81;
+  --accent-warm: #A29E83;
+  --info-soft: #DCE4DC;
+  --info-text: #3F5146;
+  --danger-soft: #E6D8D5;
+  --danger-line: #C3A5A1;
+  --danger-text: #624642;
+  --danger-text-soft: #624642;
+  --warn-soft: #E7E1D1;
+  --warn-line: #C5B991;
+  --warn-text: #5E5538;
 }
 
 body {
@@ -1839,9 +1850,9 @@ a:hover {
 
 :root[data-theme="dark"] .campus-overlay {
   background:
-    radial-gradient(60% 50% at 12% 8%, rgba(112, 132, 114, .3), transparent 65%),
-    radial-gradient(70% 60% at 85% 100%, rgba(84, 108, 90, .34), transparent 65%),
-    linear-gradient(160deg, rgba(64, 83, 71, .52), rgba(80, 101, 85, .48));
+    radial-gradient(60% 50% at 12% 8%, rgba(177, 187, 177, .28), transparent 65%),
+    radial-gradient(70% 60% at 85% 100%, rgba(148, 162, 149, .3), transparent 65%),
+    linear-gradient(160deg, rgba(127, 140, 129, .34), rgba(142, 154, 143, .32));
 }
 
 .blob {
@@ -2237,11 +2248,11 @@ a:hover {
 }
 
 :root[data-theme="dark"] .segmented-indicator {
-  background: #DAE5D8 !important;
+  background: var(--sage-hint) !important;
 }
 
 :root[data-theme="dark"] .seg-btn.active {
-  color: #1F2A23;
+  color: var(--evergreen);
 }
 
 /* ---------- 4. FORM: INPUT GLASS ---------- */
@@ -2602,9 +2613,9 @@ button.input-addon-btn:hover {
 }
 
 :root[data-theme="dark"] .badge-green {
-  color: #1F2A23;
-  background: #DAE5D8;
-  border-color: #BFCFBB;
+  color: var(--evergreen);
+  background: var(--sage-hint);
+  border-color: var(--sage-mint);
 }
 
 .badge-danger {
@@ -2652,14 +2663,14 @@ button.input-addon-btn:hover {
 }
 
 [data-theme="dark"] .q-pill.current {
-  background: #DAE5D8;
-  border-color: #DAE5D8;
-  color: #1F2A23;
+  background: var(--sage-hint);
+  border-color: var(--sage-hint);
+  color: var(--evergreen);
 }
 
 [data-theme="dark"] .pg-choice.selected .pg-letter {
-  background: #DAE5D8;
-  color: #1F2A23;
+  background: var(--sage-hint);
+  color: var(--evergreen);
 }
 
 [data-theme="dark"] .pg-choice:hover,
@@ -2900,53 +2911,79 @@ button.input-addon-btn:hover {
 }
 
 :root[data-theme="dark"] .portal-brand-pane {
-  background: rgba(58, 75, 63, 0.8);
-  border-right-color: rgba(191, 207, 187, .36);
+  background: rgba(142, 154, 143, .94);
+  border-right-color: rgba(70, 84, 74, .2);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .portal-brand-campus,
+:root[data-theme="dark"] .portal-brand-title {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .portal-brand-sub,
+:root[data-theme="dark"] .portal-brand-desc,
+:root[data-theme="dark"] .portal-brand-foot {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .portal-feature-item {
+  color: var(--text-secondary);
+  background: rgba(70, 84, 74, .08);
+  border-color: rgba(70, 84, 74, .16);
+}
+
+:root[data-theme="dark"] .portal-feature-dot {
+  background: var(--evergreen);
+}
+
+:root[data-theme="dark"] .portal-brand-foot {
+  border-top-color: rgba(70, 84, 74, .2);
 }
 
 :root[data-theme="dark"] .portal-form-pane {
-  background: rgba(80, 101, 85, 0.82);
+  background: rgba(142, 154, 143, .94);
   color: var(--text-primary);
 }
 
 :root[data-theme="dark"] .role-tile {
-  background: rgba(70, 90, 74, 0.82);
+  background: rgba(131, 144, 133, .94);
   border-color: var(--glass-border);
   color: var(--text-primary);
 }
 
 :root[data-theme="dark"] .role-tile-title {
-  color: #E6ECE5;
+  color: var(--text-primary);
 }
 
 :root[data-theme="dark"] .role-tile-sub {
-  color: #BFCFBB;
+  color: var(--text-secondary);
 }
 
 :root[data-theme="dark"] .role-tile:hover {
   background: var(--surface-muted);
-  border-color: #8EA58C;
+  border-color: var(--sage-mint);
 }
 
 :root[data-theme="dark"] .role-tile.active {
-  background: #DAE5D8;
-  border-color: #DAE5D8;
+  background: var(--sage-hint);
+  border-color: var(--sage-hint);
   box-shadow: none;
 }
 
 :root[data-theme="dark"] .role-tile.active .role-tile-title,
 :root[data-theme="dark"] .role-tile.active .role-tile-sub {
-  color: #1F2A23;
+  color: var(--evergreen);
 }
 
 :root[data-theme="dark"] .portal-form-pane .ios-input {
-  background: rgba(70, 90, 74, .88);
+  background: rgba(131, 144, 133, .96);
   border-color: var(--glass-border);
   color: var(--text-primary);
 }
 
 :root[data-theme="dark"] .portal-wrap-split .portal-note {
-  background: rgba(80, 101, 85, .8);
+  background: rgba(142, 154, 143, .92);
   border-color: var(--glass-border);
   color: var(--text-secondary);
 }
@@ -3057,16 +3094,16 @@ button.input-addon-btn:hover {
 }
 /* ---------- Perbaikan keterbacaan teks (mode terang & gelap) ---------- */
 :root[data-theme="dark"] {
-  --green-50: #405347;
-  --green-100: #607461;
-  --green-200: #7B8F7E;
-  --green-300: #7B8F7E;
-  --green-400: #9BB79F;
-  --green-500: #AEC4B0;
-  --green-600: #AEC4B0;
-  --green-700: #E0E7DD;
-  --green-800: #E9EEE7;
-  --green-900: #F3F5F0;
+  --green-50: #7F8C81;
+  --green-100: #9AA59A;
+  --green-200: #AAB4AA;
+  --green-300: #AAB4AA;
+  --green-400: #A6B0A6;
+  --green-500: #C1CBC1;
+  --green-600: #C1CBC1;
+  --green-700: #38463C;
+  --green-800: #303C33;
+  --green-900: #263229;
 }
 :root:not([data-theme="dark"]) .glass-card.hero-green-card {
   background: #344C3D;
