@@ -89,7 +89,6 @@
     logs: [],
     testChecklist: {},
     cloud: { cloudUrl: "", lastBackupAt: "", lastSyncAt: "", lastSyncStatus: "Belum disinkronkan" },
-    theme: "light",
     route: "#login",
 
     // Portal Login state
@@ -444,13 +443,6 @@
 
     ui.route = target;
     render();
-  }
-
-  function applyTheme() {
-    document.documentElement.setAttribute("data-theme", ui.theme);
-    const icon = document.getElementById("themeIcon");
-    if (icon) icon.textContent = ui.theme === "dark" ? "☀️" : "🌙";
-    localStorage.setItem("cbt_pastel_theme", ui.theme);
   }
 
   function updateSegmentedIndicator() {
@@ -5171,12 +5163,8 @@
   }
 
   function init() {
-    const savedTheme = localStorage.getItem("cbt_pastel_theme");
-    if (savedTheme) ui.theme = savedTheme;
-    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      ui.theme = "dark";
-    }
-    applyTheme();
+    document.documentElement.setAttribute("data-theme", "light");
+    localStorage.removeItem("cbt_pastel_theme");
 
     ui.data = loadAppState();
     ui.logs = loadActivityLog();
@@ -5193,11 +5181,6 @@
         setTimeout(updateSegmentedIndicator, 300);
       };
     }
-    document.getElementById("btnToggleTheme").onclick = () => {
-      ui.theme = ui.theme === "light" ? "dark" : "light";
-      applyTheme();
-    };
-
     bindExamSecurityMonitors();
 
     // Sinkronisasi real-time antar tab browser (BroadcastChannel + storage event)
