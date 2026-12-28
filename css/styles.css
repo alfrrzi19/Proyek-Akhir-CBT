@@ -1755,34 +1755,34 @@ body.iphone-frame .grid-4 {
 }
 
 :root[data-theme="dark"] {
-  --page-bg: #29372D;
-  --card-bg: #34443A;
-  --nav-bg: #27362D;
-  --nav-text: #F1F4EF;
+  --page-bg: #405347;
+  --card-bg: #506555;
+  --nav-bg: #3A4B3F;
+  --nav-text: #F3F5F0;
   --nav-active-bg: #DAE5D8;
   --nav-active-text: #1F2A23;
   --btn-primary-bg: #DAE5D8;
   --btn-primary-hover: #BFCFBB;
   --btn-primary-text: #1F2A23;
-  --btn-secondary-bg: #43554A;
+  --btn-secondary-bg: #607461;
   --btn-secondary-text: #DAE5D8;
-  --btn-secondary-hover: #526958;
+  --btn-secondary-hover: #708472;
 
-  --glass-bg: #34443A;
-  --glass-strong: #34443A;
-  --glass-card: #34443A;
-  --glass-border: #526958;
-  --glass-stroke: #526958;
-  --surface-input: #2D3B32;
-  --surface-muted: #43554A;
-  --glass-shadow: 0 18px 44px rgba(0, 0, 0, .24), 0 0 0 1px rgba(142, 165, 140, .10);
-  --glass-hi: rgba(191, 207, 187, .16);
-  --ring: rgba(142, 165, 140, .5);
-  --text-primary: #F1F4EF;
-  --text-secondary: #D3DED1;
-  --text-muted: #BAC8B8;
-  --text-strong: #F1F4EF;
-  --text-soft: #D3DED1;
+  --glass-bg: #506555;
+  --glass-strong: #506555;
+  --glass-card: #506555;
+  --glass-border: #7B8F7E;
+  --glass-stroke: #7B8F7E;
+  --surface-input: #465A4A;
+  --surface-muted: #607461;
+  --glass-shadow: 0 18px 44px rgba(0, 0, 0, .18), 0 0 0 1px rgba(142, 165, 140, .12);
+  --glass-hi: rgba(191, 207, 187, .2);
+  --ring: rgba(191, 207, 187, .55);
+  --text-primary: #F3F5F0;
+  --text-secondary: #E0E7DD;
+  --text-muted: #CDD8CB;
+  --text-strong: #F3F5F0;
+  --text-soft: #E0E7DD;
   --danger-soft: #4A2B2B;
   --danger-line: #8C5555;
   --danger-text: #F2DFDE;
@@ -1839,9 +1839,9 @@ a:hover {
 
 :root[data-theme="dark"] .campus-overlay {
   background:
-    radial-gradient(60% 50% at 12% 8%, rgba(82, 105, 88, .34), transparent 65%),
-    radial-gradient(70% 60% at 85% 100%, rgba(66, 88, 73, .38), transparent 65%),
-    linear-gradient(160deg, rgba(41, 55, 45, .62), rgba(52, 68, 58, .58));
+    radial-gradient(60% 50% at 12% 8%, rgba(112, 132, 114, .3), transparent 65%),
+    radial-gradient(70% 60% at 85% 100%, rgba(84, 108, 90, .34), transparent 65%),
+    linear-gradient(160deg, rgba(64, 83, 71, .52), rgba(80, 101, 85, .48));
 }
 
 .blob {
@@ -2900,17 +2900,17 @@ button.input-addon-btn:hover {
 }
 
 :root[data-theme="dark"] .portal-brand-pane {
-  background: rgba(39, 54, 45, 0.82);
-  border-right-color: rgba(142, 165, 140, .3);
+  background: rgba(58, 75, 63, 0.8);
+  border-right-color: rgba(191, 207, 187, .36);
 }
 
 :root[data-theme="dark"] .portal-form-pane {
-  background: rgba(52, 68, 58, 0.84);
+  background: rgba(80, 101, 85, 0.82);
   color: var(--text-primary);
 }
 
 :root[data-theme="dark"] .role-tile {
-  background: rgba(45, 59, 50, 0.82);
+  background: rgba(70, 90, 74, 0.82);
   border-color: var(--glass-border);
   color: var(--text-primary);
 }
@@ -2940,13 +2940,13 @@ button.input-addon-btn:hover {
 }
 
 :root[data-theme="dark"] .portal-form-pane .ios-input {
-  background: rgba(45, 59, 50, .9);
+  background: rgba(70, 90, 74, .88);
   border-color: var(--glass-border);
   color: var(--text-primary);
 }
 
 :root[data-theme="dark"] .portal-wrap-split .portal-note {
-  background: rgba(52, 68, 58, .82);
+  background: rgba(80, 101, 85, .8);
   border-color: var(--glass-border);
   color: var(--text-secondary);
 }
@@ -3057,16 +3057,16 @@ button.input-addon-btn:hover {
 }
 /* ---------- Perbaikan keterbacaan teks (mode terang & gelap) ---------- */
 :root[data-theme="dark"] {
-  --green-50: #29372D;
-  --green-100: #43554A;
-  --green-200: #526958;
-  --green-300: #526958;
-  --green-400: #89A58E;
-  --green-500: #9BB79F;
-  --green-600: #9BB79F;
-  --green-700: #D3DED1;
-  --green-800: #E2EAE0;
-  --green-900: #F1F4EF;
+  --green-50: #405347;
+  --green-100: #607461;
+  --green-200: #7B8F7E;
+  --green-300: #7B8F7E;
+  --green-400: #9BB79F;
+  --green-500: #AEC4B0;
+  --green-600: #AEC4B0;
+  --green-700: #E0E7DD;
+  --green-800: #E9EEE7;
+  --green-900: #F3F5F0;
 }
 :root:not([data-theme="dark"]) .glass-card.hero-green-card {
   background: #344C3D;
