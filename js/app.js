@@ -3339,30 +3339,60 @@
     const rec = cariDataBayar(nim, ui.data.pembayaran);
     if (!rec) return;
     const root = document.getElementById("modalRoot");
+    const proofUrl = paymentProofUrl(rec);
     root.innerHTML = `
-      <div class="sheet-backdrop" id="modalBackdrop">
-        <div class="ios-sheet" style="max-width:440px;">
-          <div class="sheet-handle"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <h3 style="margin:0;">Cek Bukti Pembayaran</h3>
+      <div class="sheet-backdrop payment-receipt-backdrop" id="modalBackdrop">
+        <div class="ios-sheet payment-receipt-sheet" id="paymentReceipt">
+          <div class="payment-receipt-toolbar no-print">
+            <h3 style="margin:0;">Kuitansi Pembayaran</h3>
             <button type="button" class="btn btn-soft btn-sm" id="btnCloseSheet">Tutup</button>
           </div>
-          <div style="background:var(--surface-muted);padding:14px;border-radius:14px;margin-bottom:14px;font-size:13.5px;">
-            <div><strong>${escapeHtml(rec.nama)}</strong></div>
-            <div class="muted tabular-nums">NIM: ${escapeHtml(rec.nim)}</div>
-            <div class="tabular-nums" style="margin-top:8px;">Nominal: <strong>${formatRupiah(rec.nominal)}</strong></div>
-            <div style="margin-top:4px;">Kode Bukti: <code>${escapeHtml(rec.kode_bukti || "Belum dikirim")}</code></div>
-            <div class="muted tabular-nums" style="margin-top:4px;">Waktu: ${escapeHtml(rec.waktu_konfirmasi || "-")}</div>
-            <div style="margin-top:8px;">Status: ${statusBayarBadge(rec.status)}</div>
-          </div>
-          <div style="margin-bottom:14px;">${renderPaymentProof(rec)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <article class="payment-receipt-paper">
+            <header class="payment-receipt-header">
+              <div class="payment-receipt-mark" aria-hidden="true">CBT</div>
+              <div>
+                <div class="payment-receipt-university">UNIVERSITAS PANCASAKTI TEGAL</div>
+                <div class="payment-receipt-title">KUITANSI PEMBAYARAN UJIAN</div>
+              </div>
+            </header>
+            <div class="payment-receipt-meta">
+              <span>No. kuitansi: <strong>KWT-${escapeHtml(rec.nim)}</strong></span>
+              <span>Tanggal: <strong>${escapeHtml(rec.waktu_konfirmasi || "-")}</strong></span>
+            </div>
+            <div class="payment-receipt-details">
+              <div><span>Nama peserta</span><strong>${escapeHtml(rec.nama)}</strong></div>
+              <div><span>NIM</span><strong class="tabular-nums">${escapeHtml(rec.nim)}</strong></div>
+              <div><span>Kelas</span><strong>${escapeHtml(rec.kelas || "-")}</strong></div>
+              <div><span>Program studi</span><strong>${escapeHtml(rec.prodi || "-")}</strong></div>
+              <div><span>Kode bukti pembayaran</span><strong>${escapeHtml(rec.kode_bukti || "-")}</strong></div>
+              <div><span>Status verifikasi</span><strong>${statusBayarBadge(rec.status)}</strong></div>
+            </div>
+            <div class="payment-receipt-total">
+              <span>Jumlah pembayaran</span>
+              <strong>${formatRupiah(rec.nominal)}</strong>
+            </div>
+            <section class="payment-receipt-proof">
+              <h4>Foto bukti pembayaran</h4>
+              ${proofUrl
+                ? `<a class="payment-proof-image-link" href="${escapeHtml(proofUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Buka foto bukti pembayaran">
+                    <img class="payment-proof-image" src="${escapeHtml(proofUrl)}" alt="Foto bukti pembayaran ${escapeHtml(rec.nama)}" />
+                  </a>
+                  <a class="payment-proof-open no-print" href="${escapeHtml(proofUrl)}" target="_blank" rel="noopener noreferrer">Buka foto bukti di tab baru ↗</a>`
+                : `<div class="payment-receipt-no-proof">Foto bukti belum tersedia.</div>`
+              }
+            </section>
+            <footer class="payment-receipt-footer">
+              Dokumen simulasi pembayaran untuk keperluan akademik. Bukan kuitansi transaksi keuangan resmi.
+            </footer>
+          </article>
+          <div class="payment-receipt-actions no-print">
+            <button type="button" class="btn btn-primary" id="btnPrintPaymentReceipt">🖨 Cetak / Simpan PDF</button>
             ${rec.status !== "LUNAS"
-              ? `<button type="button" class="btn btn-primary" style="flex:1;" id="btnModalSetLunas">✓ Ubah ke LUNAS</button>`
+              ? `<button type="button" class="btn btn-soft" id="btnModalSetLunas">✓ Ubah ke LUNAS</button>`
               : ""
             }
             ${rec.status === "MENUNGGU"
-              ? `<button type="button" class="btn btn-danger-soft" style="flex:1;" id="btnModalSetTolak">✕ Tolak</button>`
+              ? `<button type="button" class="btn btn-danger-soft" id="btnModalSetTolak">✕ Tolak</button>`
               : ""
             }
           </div>
@@ -3371,6 +3401,13 @@
     `;
     document.getElementById("btnCloseSheet").onclick = closeModal;
     document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+    document.getElementById("btnPrintPaymentReceipt").onclick = () => {
+      const cleanup = () => document.body.classList.remove("printing-payment-receipt");
+      document.body.classList.add("printing-payment-receipt");
+      window.addEventListener("afterprint", cleanup, { once: true });
+      window.print();
+      window.setTimeout(cleanup, 1500);
+    };
     const bLunas = document.getElementById("btnModalSetLunas");
     if (bLunas) bLunas.onclick = () => { updatePaymentStatusInstant(nim, "LUNAS"); closeModal(); };
     const bTolak = document.getElementById("btnModalSetTolak");
