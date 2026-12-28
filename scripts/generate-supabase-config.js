@@ -16,7 +16,7 @@ if (!url || !anonKey) {
 const config = {
   SUPABASE_URL: url,
   SUPABASE_ANON_KEY: anonKey,
-  AUTO_PULL_ON_LOAD: false,
+  AUTO_PULL_ON_LOAD: true,
   AUTO_PUSH_PROCTOR: true,
 };
 

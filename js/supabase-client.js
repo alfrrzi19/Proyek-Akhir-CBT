@@ -30,7 +30,7 @@
     };
   }
 
-  function saveConfig({ url, anonKey, autoPullOnLoad = false, autoPushProctor = true }) {
+  function saveConfig({ url, anonKey, autoPullOnLoad = true, autoPushProctor = true }) {
     const clean = {
       url: String(url || "").trim().replace(/\/+$/, ""),
       anonKey: String(anonKey || "").trim(),

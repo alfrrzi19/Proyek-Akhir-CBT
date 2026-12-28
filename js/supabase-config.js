@@ -12,6 +12,6 @@
 window.CBT_SUPABASE_CONFIG = {
   SUPABASE_URL: "",
   SUPABASE_ANON_KEY: "",
-  AUTO_PULL_ON_LOAD: false,
+  AUTO_PULL_ON_LOAD: true,
   AUTO_PUSH_PROCTOR: true,
 };

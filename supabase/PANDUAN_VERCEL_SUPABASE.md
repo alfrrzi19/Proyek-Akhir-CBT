@@ -22,7 +22,9 @@ Pilih salah satu cara berikut:
   2. Tambahkan `SUPABASE_URL` dengan nilai Project URL dan `SUPABASE_ANON_KEY` dengan nilai anon public key.
   3. Pilih environment yang digunakan (**Production**, **Preview**, dan/atau **Development**), lalu simpan.
   4. Jalankan **Redeploy** atau buat deployment baru. [vercel.json](../vercel.json) akan menjalankan [scripts/generate-supabase-config.js](../scripts/generate-supabase-config.js) saat build.
-- **Cara B (Konfigurasi langsung di browser):** Biarkan environment kosong, lalu di web login sebagai **Dosen / Admin / Pengawas** → buka **Database & Cloud** → isi **Project URL** dan **Anon Key** pada kartu **Supabase Database** → klik **Simpan Config** → **Tes Koneksi** → **Kirim ke Supabase** / **Muat dari Supabase**.
+- **Cara B (Konfigurasi langsung di browser):** Biarkan environment kosong, lalu di web login sebagai **Dosen / Admin / Pengawas** → buka **Database & Cloud** → isi **Project URL** dan **Anon Key** pada kartu **Supabase Database** → klik **Simpan Config**. Setelah konfigurasi aktif, aplikasi otomatis memuat data cloud saat dibuka dan mengirim perubahan yang tersimpan ke Supabase. Jika tabel cloud masih kosong, data lokal awal akan dikirim terlebih dahulu. Tombol **Sinkronisasi Sekarang** dan **Muat dari Supabase** tetap tersedia untuk tindakan manual.
+
+Perubahan otomatis memakai jeda singkat agar beberapa penyimpanan berurutan dikirim sebagai satu sinkronisasi. Status terakhir dan kegagalan koneksi ditampilkan di bagian **Database & Cloud**; sinkronisasi otomatis memerlukan koneksi internet dan hak akses Supabase yang benar.
 
 ## Langkah 4 · Hosting di Vercel
 1. Upload folder proyek ini ke GitHub (atau drag & drop / deploy lewat Vercel CLI).

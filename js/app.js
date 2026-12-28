@@ -163,6 +163,13 @@
   let islandTimer = null;
   let lockCountdownTimer = null;
   let proctorPollTimer = null;
+  let supabaseSyncTimer = null;
+  let supabaseSyncReady = false;
+  let supabaseBootstrapPromise = null;
+  let supabaseSyncInFlight = false;
+  let supabaseSyncPending = false;
+  let appStateRevision = 0;
+  let lastSupabaseSyncError = "";
   let examMonitorsBound = false;
   let qrScannerStream = null;
   let qrScannerRaf = null;
@@ -180,8 +187,106 @@
       .replace(/'/g, "&#39;");
   }
 
-  function persist() {
+  function persist({ sync = true } = {}) {
     saveAppState(ui.data);
+    if (sync) {
+      appStateRevision += 1;
+      scheduleSupabaseAutoSync();
+    }
+  }
+
+  function hasSupabaseData(state) {
+    if (!state || typeof state !== "object") return false;
+    return Object.entries(state).some(([key, value]) => {
+      if (Array.isArray(value)) return value.length > 0;
+      return key === "pembayaran" && value && typeof value === "object" && Object.keys(value).length > 0;
+    });
+  }
+
+  function beginSupabaseAutoSync() {
+    if (!window.CBTSupabase || !window.CBTSupabase.isConfigured()) return Promise.resolve();
+    if (supabaseBootstrapPromise) return supabaseBootstrapPromise;
+
+    lastSupabaseSyncError = "";
+    supabaseSyncReady = false;
+    const startingRevision = appStateRevision;
+    ui.cloud.lastSyncStatus = "Menghubungkan dan menyinkronkan...";
+    saveCloudConfig(ui.cloud);
+
+    supabaseBootstrapPromise = (async () => {
+      try {
+        const remote = await window.CBTSupabase.pullAllState();
+        if (appStateRevision !== startingRevision) {
+          await window.CBTSupabase.pushAllState(ui.data);
+          ui.cloud.lastSyncStatus = "Perubahan terbaru tersinkron ke Supabase";
+        } else if (hasSupabaseData(remote.data)) {
+          ui.data = ensureStateDefaults(remote.data);
+          saveAppState(ui.data);
+          ui.cloud.lastSyncStatus = "Data terbaru dimuat dari Supabase";
+        } else {
+          await window.CBTSupabase.pushAllState(ui.data);
+          ui.cloud.lastSyncStatus = "Data awal tersimpan ke Supabase";
+        }
+        supabaseSyncReady = true;
+        lastSupabaseSyncError = "";
+        ui.cloud.lastSyncAt = formatWaktuSekarang();
+        saveCloudConfig(ui.cloud);
+        if (ui.route === "#database") render();
+      } catch (err) {
+        ui.cloud.lastSyncStatus = `Gagal Supabase (${err.message})`;
+        saveCloudConfig(ui.cloud);
+        showToast(`Sinkronisasi otomatis Supabase gagal: ${err.message}`, "error", 5000);
+        lastSupabaseSyncError = String(err.message || err);
+        if (ui.route === "#database") render();
+      } finally {
+        supabaseBootstrapPromise = null;
+      }
+    })();
+    return supabaseBootstrapPromise;
+  }
+
+  function scheduleSupabaseAutoSync() {
+    if (!window.CBTSupabase || !window.CBTSupabase.isConfigured()) return;
+    if (!supabaseSyncReady) {
+      if (!supabaseBootstrapPromise && !lastSupabaseSyncError) beginSupabaseAutoSync();
+      return;
+    }
+    clearTimeout(supabaseSyncTimer);
+    supabaseSyncTimer = setTimeout(() => {
+      syncAppStateToSupabase();
+    }, 900);
+  }
+
+  async function syncAppStateToSupabase() {
+    if (!supabaseSyncReady || !window.CBTSupabase || !window.CBTSupabase.isConfigured()) return;
+    if (supabaseSyncInFlight) {
+      supabaseSyncPending = true;
+      return;
+    }
+    supabaseSyncInFlight = true;
+    try {
+      await window.CBTSupabase.pushAllState(JSON.parse(JSON.stringify(ui.data)));
+      ui.cloud.lastSyncAt = formatWaktuSekarang();
+      ui.cloud.lastSyncStatus = "Tersinkronisasi otomatis ke Supabase";
+      saveCloudConfig(ui.cloud);
+      lastSupabaseSyncError = "";
+      if (ui.route === "#database") render();
+    } catch (err) {
+      const message = String(err.message || err);
+      ui.cloud.lastSyncStatus = `Gagal Supabase (${message})`;
+      saveCloudConfig(ui.cloud);
+      if (message !== lastSupabaseSyncError) {
+        showToast(`Sinkronisasi otomatis Supabase gagal: ${message}`, "error", 5000);
+        lastSupabaseSyncError = message;
+      }
+      if (ui.route === "#database") render();
+    } finally {
+      supabaseSyncInFlight = false;
+      if (supabaseSyncPending) {
+        supabaseSyncPending = false;
+        scheduleSupabaseAutoSync();
+      }
+    }
   }
 
   function logAction(aktor, aksi, detail) {
@@ -2299,6 +2404,9 @@
           <div>
             <h3 style="margin:0;font-size:16px;">Supabase Database (Vercel Cloud)</h3>
             <div class="muted" style="font-size:12px;">Gunakan Project URL dan <strong>anon public key</strong> dari Dashboard Supabase (jangan pakai <code>service_role</code> key).</div>
+            <div class="muted" style="font-size:12px;margin-top:4px;">
+              ${sbReady ? "Sinkronisasi otomatis aktif: data dimuat saat aplikasi dibuka dan perubahan tersimpan otomatis." : "Simpan konfigurasi Supabase untuk mengaktifkan sinkronisasi otomatis."}
+            </div>
           </div>
           <span class="badge ${sbReady ? "badge-green" : "badge-gray"}">${sbReady ? "Terhubung" : "Belum Dikonfigurasi"}</span>
         </div>
@@ -2315,7 +2423,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-soft btn-sm" id="btnSbSave">Simpan Config</button>
           <button type="button" class="btn btn-soft btn-sm" id="btnSbTest">Tes Koneksi</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnSbPush">⬆ Kirim ke Supabase</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSbPush">⬆ Sinkronisasi Sekarang</button>
           <button type="button" class="btn btn-soft btn-sm" id="btnSbPull">⬇ Muat dari Supabase</button>
         </div>
       </div>
@@ -3487,6 +3595,7 @@
           "Ya, Reset",
           () => {
             ui.data = resetToDefaultSeed();
+            persist();
             ui.dosenSession = null;
             ui.adminSession = null;
             logAction("Sistem", "Reset Data", "Kembali ke data awal fiktif");
@@ -4264,6 +4373,7 @@
           const res = importSnapshotJSON(String(reader.result || ""));
           if (!res.ok) { showToast(res.message, "error", 4500); return; }
           ui.data = res.state;
+          persist();
           ui.cloud.lastBackupAt = formatWaktuSekarang();
           saveCloudConfig(ui.cloud);
           logAction("Database", "Restore JSON", "Memulihkan snapshot penuh");
@@ -4311,7 +4421,7 @@
           const data = await resp.json();
           if (!resp.ok || !data.ok) throw new Error(data.error || "Gagal memuat");
           ui.data = ensureStateDefaults(data.data);
-          persist();
+          persist({ sync: false });
           ui.cloud.lastSyncAt = formatWaktuSekarang();
           ui.cloud.lastSyncStatus = "Dimuat dari server lokal";
           saveCloudConfig(ui.cloud);
@@ -4362,6 +4472,7 @@
     if (btnSbSave && window.CBTSupabase) {
       btnSbSave.onclick = () => {
         readSbInputs();
+        beginSupabaseAutoSync();
         showToast("Konfigurasi Supabase disimpan di browser", "success");
         render();
       };
@@ -4375,6 +4486,7 @@
           showToast(res.message, "success");
           ui.cloud.lastSyncStatus = "Supabase terhubung";
           saveCloudConfig(ui.cloud);
+          beginSupabaseAutoSync();
           render();
         } catch (err) {
           showToast(`Koneksi Supabase gagal: ${err.message}`, "error", 4500);
@@ -4408,7 +4520,7 @@
         try {
           const res = await window.CBTSupabase.pullAllState();
           ui.data = ensureStateDefaults(res.data);
-          persist();
+          persist({ sync: false });
           ui.cloud.lastSyncAt = formatWaktuSekarang();
           ui.cloud.lastSyncStatus = "Dimuat dari Supabase";
           saveCloudConfig(ui.cloud);
@@ -4434,6 +4546,7 @@
               "Ya, Reset Sekarang",
               () => {
                 ui.data = resetToDefaultSeed();
+                persist();
                 ui.dosenSession = null;
                 ui.adminSession = null;
                 ui.pengawasSession = null;
@@ -4819,7 +4932,7 @@
     const idx = ui.data.sesi_ujian.findIndex((s) => s.token === rec.token && s.nim === rec.nim);
     if (idx >= 0) ui.data.sesi_ujian[idx] = rec;
     else ui.data.sesi_ujian.unshift(rec);
-    persist();
+    persist({ sync: false });
     broadcastRealtime("session_update", rec);
     if (window.CBTSupabase && window.CBTSupabase.isConfigured()) {
       window.CBTSupabase.pushProctorSession(rec).catch(() => {});
@@ -4864,7 +4977,7 @@
     if (!Array.isArray(ui.data.log_pelanggaran)) ui.data.log_pelanggaran = [];
     ui.data.log_pelanggaran.unshift(logEntry);
     autosaveDraft();
-    persist();
+    persist({ sync: false });
     pushExamSessionHeartbeat(evalRes.shouldAutoSubmit ? "AUTO-SUBMIT" : "MENGERJAKAN");
     broadcastRealtime("violation", logEntry);
     if (window.CBTSupabase && window.CBTSupabase.isConfigured()) {
@@ -4954,7 +5067,7 @@
         if (sb) {
           ui.data.sesi_ujian = sb.sesi_ujian;
           ui.data.log_pelanggaran = sb.log_pelanggaran;
-          persist();
+          persist({ sync: false });
           return;
         }
       } catch {
@@ -4969,7 +5082,7 @@
       if (data.ok) {
         if (Array.isArray(data.sesi_ujian)) ui.data.sesi_ujian = data.sesi_ujian;
         if (Array.isArray(data.log_pelanggaran)) ui.data.log_pelanggaran = data.log_pelanggaran;
-        persist();
+        persist({ sync: false });
       }
     } catch {
       // Abaikan bila server lokal tidak sedang berjalan
@@ -5213,16 +5326,7 @@
       }
     }, 4000);
 
-    // Opsional: tarik data terbaru dari Supabase saat pertama kali web dibuka di Vercel
-    if (window.CBTSupabase && window.CBTSupabase.isConfigured() && window.CBTSupabase.getConfig().autoPullOnLoad) {
-      window.CBTSupabase.pullAllState()
-        .then((res) => {
-          ui.data = ensureStateDefaults(res.data);
-          persist();
-          render();
-        })
-        .catch(() => {});
-    }
+    beginSupabaseAutoSync();
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { stopQrScanner(); closeModal(); }
