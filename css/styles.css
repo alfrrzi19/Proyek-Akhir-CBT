@@ -2549,12 +2549,12 @@ button.input-addon-btn:hover {
 }
 
 :root[data-theme="dark"] .sidebar-role-badge {
-  background: #2B3E31;
-  color: #E6ECE5;
+  background: var(--surface-muted);
+  color: var(--text-primary);
 }
 
 :root[data-theme="dark"] .sidebar-role-badge .muted {
-  color: #BFCFBB;
+  color: var(--text-secondary);
 }
 
 .sidebar-nav-btn {
@@ -2637,8 +2637,8 @@ button.input-addon-btn:hover {
 }
 
 :root[data-theme="dark"] .data-table th {
-  background: #2B3E31;
-  color: #E6ECE5;
+  background: var(--surface-muted);
+  color: var(--text-primary);
 }
 
 .muted {
@@ -2646,9 +2646,9 @@ button.input-addon-btn:hover {
 }
 
 [data-theme="dark"] .q-pill.answered {
-  background: #2B3E31;
-  border-color: #8EA58C;
-  color: #E6ECE5;
+  background: var(--surface-muted);
+  border-color: var(--glass-border);
+  color: var(--text-primary);
 }
 
 [data-theme="dark"] .q-pill.current {
@@ -2664,8 +2664,8 @@ button.input-addon-btn:hover {
 
 [data-theme="dark"] .pg-choice:hover,
 [data-theme="dark"] .pg-choice.selected {
-  background: #2B3E31;
-  border-color: #8EA58C;
+  background: var(--surface-muted);
+  border-color: var(--glass-border);
 }
 
 .btn-danger-soft {
