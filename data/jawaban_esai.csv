@@ -1,0 +1,11 @@
+token,nim,id_soal,jawaban,skor,catatan
+DPUTS01,6725301045,2,For dipakai bila jumlah perulangan diketahui...,12,-
+DPUTS01,6725301065,2,-,12,-
+DPUTS01,6725301065,11,-,12,-
+DPUTS01,6725301065,12,-,10,-
+DPUTS01,6726600027,1,"for adalah for digunakan ketika jumlah iterasi sudah diketahui, sedangkan while digunakan ketika iterasi bergantung pada kondisi yang belum pasti. For memiliki struktur inisialisasi–kondisi–increment, sementara while hanya memakai kondisi dan dapat berjalan tanpa batas jika kondisi tidak berubah.",0,-
+DPUTS01,6726600027,2,"for digunakan ketika jumlah iterasi sudah diketahui, sedangkan while digunakan ketika iterasi bergantung pada kondisi yang belum pasti. For memiliki struktur inisialisasi–kondisi–increment, sementara while hanya memakai kondisi dan dapat berjalan tanpa batas jika kondisi tidak berubah.",0,-
+DPUTS01,6726600027,3,"Algoritma pemrograman dibangun di atas tiga struktur dasar yang memungkinkan kita untuk membangun program yang kompleks dan efisien. Ketiga struktur ini adalah urutan (sekuensial), seleksi (percabangan), dan pengulangan (iterasi). Urutan (sekuensial) merupakan struktur paling dasar.",0,-
+DPUTS01,6725301050,1,"for digunakan ketika jumlah iterasi sudah diketahui, sedangkan while digunakan ketika iterasi bergantung pada kondisi yang belum pasti. For memiliki struktur inisialisasi–kondisi–increment, sementara while hanya memakai kondisi dan dapat berjalan tanpa batas jika kondisi tidak berubah.",10,-
+DPUTS01,6725301050,2,"for digunakan ketika jumlah iterasi sudah diketahui, sedangkan while digunakan ketika iterasi bergantung pada kondisi yang belum pasti. For memiliki struktur inisialisasi–kondisi–increment, sementara while hanya memakai kondisi dan dapat berjalan tanpa batas jika kondisi tidak berubah.",30,-
+DPUTS01,6725301050,3,"Algoritma pemrograman dibangun di atas tiga struktur dasar yang memungkinkan kita untuk membangun program yang kompleks dan efisien. Ketiga struktur ini adalah urutan (sekuensial), seleksi (percabangan), dan pengulangan (iterasi). Urutan (sekuensial) merupakan struktur paling dasar.",10,-

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CBT-AI · Universitas Pancasakti Tegal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <div class="campus-photo" aria-hidden="true"></div>
+  <!-- Overlay Hijau Pastel + Gelembung Mengambang -->
+  <div class="campus-backdrop" aria-hidden="true">
+    <div class="campus-overlay"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Canvas Confetti Kustom -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Dynamic Island Toast / Notification -->
+  <div class="dynamic-island-wrap" aria-live="polite" aria-atomic="true">
+    <div id="dynamicIsland" class="dynamic-island" data-tone="info">
+      <span class="island-dot"></span>
+      <span id="islandText">CBT-AI · Siap Digunakan</span>
+    </div>
+  </div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <div class="app-outer">
+    <div class="app-shell">
+      <!-- Topbar Kaca -->
+      <header class="ios-topbar" role="banner">
+        <div class="topbar-left">
+          <button type="button" class="app-icon-badge" id="btnHomeBrand" title="Kembali ke Portal Utama"
+            aria-label="Beranda CBT-AI">
+            CBT
+          </button>
+          <div class="topbar-titles">
+            <h1 class="topbar-title" id="topbarTitle">CBT-AI</h1>
+            <p class="topbar-subtitle" id="topbarSubtitle">Universitas Pancasakti Tegal</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="ios-icon-btn" id="btnToggleTheme" data-tooltip="Tema Terang/Gelap"
+            aria-label="Ubah Tema Terang atau Gelap">
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Grid (Sidebar Kiri Desktop + Konten Utama) -->
+      <div class="workspace-grid" id="workspaceGrid">
+        <aside id="desktopSidebar" class="desktop-sidebar" aria-label="Navigasi Peran" style="display: none;"></aside>
+        <main id="appMain" class="app-main" role="main"></main>
+      </div>
+
+      <!-- Floating Bottom Dock (Mobile & Bingkai iPhone) -->
+      <nav id="bottomDock" class="bottom-dock" aria-label="Navigasi Bawah" style="display: none;"></nav>
+    </div>
+  </div>
+
+  <!-- Modal / Bottom Sheet Container -->
+  <div id="modalRoot"></div>
+
+  <script defer src="js/csv.js"></script>
+  <script defer src="js/cbt-logic.js"></script>
+  <script defer src="js/qr-util.js"></script>
+  <script defer src="js/pdf-util.js"></script>
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/supabase-client.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+
+</html>

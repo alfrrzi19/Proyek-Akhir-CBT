@@ -1,0 +1,4 @@
+id_soal,id_dosen,jenis,pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,kunci,bobot,kunci_esai
+1,D01,ESAI,"Jelaskan perbedaan for dan while!,,,,,,",,,,,,10,
+2,D01,ESAI,"Jelaskan perbedaan for dan while!,,,,,,",,,,,,30,
+3,D01,ESAI,"Sebutkan dan jelaskan tiga struktur kontrol dasar dalam pemrograman!,,,,,,",,,,,,30,
